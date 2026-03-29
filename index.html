@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FOV Muntlig Eksamen Mal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --ink-mid: #3d3d56;
+    --ink-light: #8888aa;
+    --paper: #faf9f7;
+    --paper-warm: #f4f1ec;
+    --paper-card: #ffffff;
+    --accent: #1a1a2e;
+    --accent-warm: #c8973a;
+    --norsk: #2563eb;
+    --engelsk: #4f46e5;
+    --matte: #dc2626;
+    --natur: #16a34a;
+    --samfunn: #ea580c;
+    --border: #e8e4dc;
+    --shadow: 0 2px 16px rgba(26,26,46,0.07);
+    --shadow-lg: 0 8px 48px rgba(26,26,46,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%);
+    background: #dc2626; color: white;
+    padding: 0.75rem 1.5rem; border-radius: 2rem;
+    font-weight: 600; font-size: 0.85rem;
+    box-shadow: var(--shadow-lg);
+    z-index: 9999; display: none;
+    align-items: center; gap: 0.75rem;
+    animation: slideDown 0.3s ease;
+  }
+  #toast.show { display: flex; }
+  @keyframes slideDown { from { opacity:0; transform: translateX(-50%) translateY(-12px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
+  #toast button { background: rgba(255,255,255,0.2); border: none; color: white; width: 1.5rem; height: 1.5rem; border-radius: 50%; cursor: pointer; font-size: 1rem; line-height: 1; }
+
+  /* ─── HEADER ─── */
+  #app-header {
+    background: var(--ink);
+    color: white;
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 24px rgba(26,26,46,0.25);
+  }
+  #app-header .brand {
+    display: flex; align-items: center; gap: 1rem;
+  }
+  #app-header .brand-text h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem; font-weight: 900; letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  #app-header .brand-text p {
+    font-size: 0.7rem; font-weight: 500; letter-spacing: 0.15em;
+    text-transform: uppercase; color: rgba(255,255,255,0.5); margin-top: 0.2rem;
+  }
+  .logo-wrap {
+    width: 2.8rem; height: 3.2rem; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+  .logo-placeholder {
+    width: 100%; height: 100%;
+    border: 2px dashed rgba(255,255,255,0.2);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .logo-placeholder:hover { border-color: rgba(255,255,255,0.5); }
+  .logo-placeholder svg { opacity: 0.3; }
+
+  .school-input-wrap input {
+    background: transparent; border: none; outline: none;
+    color: rgba(255,255,255,0.6); font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; width: 220px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 0.15rem; transition: border-color 0.2s;
+  }
+  .school-input-wrap input:focus { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.9); }
+  .school-input-wrap input::placeholder { color: rgba(255,255,255,0.25); }
+
+  #btn-print {
+    background: var(--accent-warm); color: var(--ink);
+    border: none; border-radius: 2rem;
+    padding: 0.7rem 1.8rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
+    transition: all 0.2s; letter-spacing: 0.02em;
+    box-shadow: 0 2px 12px rgba(200,151,58,0.35);
+  }
+  #btn-print:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(200,151,58,0.5); }
+  #btn-print:active { transform: translateY(0); }
+
+  /* ─── MAIN FORM ─── */
+  #form-area {
+    max-width: 1100px; margin: 0 auto;
+    padding: 2.5rem 2rem;
+    display: grid; grid-template-columns: 1fr 320px; gap: 2rem;
+  }
+
+  .card {
+    background: var(--paper-card);
+    border-radius: 1.25rem;
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 1.5rem; }
+
+  .section-label {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--ink-light);
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label .num {
+    width: 1.4rem; height: 1.4rem; border-radius: 50%;
+    background: var(--ink); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 800;
+  }
+
+  /* ─── SUBJECT PILLS ─── */
+  #subject-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+  .subject-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    padding: 0.75rem 0.5rem; border-radius: 0.9rem;
+    border: 2px solid var(--border);
+    background: var(--paper); cursor: pointer;
+    transition: all 0.18s; font-family: 'DM Sans', sans-serif;
+  }
+  .subject-btn .subj-icon {
+    width: 2rem; height: 2rem; border-radius: 0.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .subject-btn .subj-name { font-size: 0.7rem; font-weight: 600; color: var(--ink-mid); }
+  .subject-btn:hover { border-color: var(--ink-mid); background: white; }
+  .subject-btn.active { border-color: var(--ink); background: var(--ink); }
+  .subject-btn.active .subj-name { color: white; }
+  .subject-btn.active .subj-icon { background: rgba(255,255,255,0.15); }
+
+  /* ─── TEXT INPUTS ─── */
+  .field-group { margin-bottom: 1.25rem; }
+  .field-label {
+    display: block; font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-light); margin-bottom: 0.4rem;
+  }
+  .req { color: #dc2626; margin-left: 2px; }
+  .field-input {
+    width: 100%; border: none; border-bottom: 2px solid var(--border);
+    outline: none; background: transparent;
+    font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700;
+    color: var(--ink); padding: 0.4rem 0;
+    transition: border-color 0.2s;
+  }
+  .field-input:focus { border-color: var(--ink); }
+  .field-input::placeholder { color: var(--border); font-weight: 300; font-style: italic; }
+  .field-textarea {
+    width: 100%; border: 1.5px solid var(--border);
+    border-radius: 0.75rem; outline: none;
+    background: var(--paper-warm); padding: 0.9rem;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    color: var(--ink); resize: none; transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+  .field-textarea:focus { border-color: var(--ink-mid); background: white; }
+
+  /* ─── TWO-COL INNER ─── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+  /* ─── STIKKORD ─── */
+  #stikkord-list { margin-bottom: 0.75rem; }
+  .stikkord-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
+  .stikkord-row input {
+    flex: 1; border: 1.5px solid var(--border); border-radius: 0.6rem;
+    padding: 0.45rem 0.75rem; font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; outline: none; background: var(--paper-warm);
+    transition: border-color 0.2s; color: var(--ink);
+  }
+  .stikkord-row input:focus { border-color: var(--ink-mid); background: white; }
+  .stikkord-row .rm-btn {
+    background: none; border: none; cursor: pointer; color: var(--ink-light);
+    padding: 0.25rem; border-radius: 0.4rem; transition: color 0.2s;
+    line-height: 0;
+  }
+  .stikkord-row .rm-btn:hover { color: #dc2626; }
+  #add-stikkord {
+    background: none; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 700;
+    color: var(--ink-mid); display: flex; align-items: center; gap: 0.3rem;
+    padding: 0; transition: color 0.2s;
+  }
+  #add-stikkord:hover { color: var(--ink); }
+
+  /* ─── IMAGES ─── */
+  .img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+  .img-thumb {
+    border-radius: 0.6rem; overflow: hidden;
+    border: 2px solid var(--border);
+    background: var(--paper-warm);
+    display: flex; flex-direction: column;
+  }
+  .img-thumb-img-wrap {
+    aspect-ratio: 1; overflow: hidden; position: relative; cursor: grab; flex-shrink: 0;
+  }
+  .img-thumb-img-wrap:active { cursor: grabbing; }
+  .img-thumb-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    user-select: none; -webkit-user-drag: none; pointer-events: none;
+  }
+  .img-thumb-btns {
+    display: flex; gap: 4px; padding: 4px; background: var(--paper-warm);
+    justify-content: center; flex-shrink: 0;
+  }
+  .img-thumb-btns button {
+    background: white; border: 1px solid var(--border); color: var(--ink-mid);
+    padding: 3px 5px; border-radius: 4px; cursor: pointer; line-height: 0;
+    transition: all 0.15s; flex: 1;
+  }
+  .img-thumb-btns button:hover { background: var(--paper); border-color: var(--ink-mid); }
+  .img-thumb-btns button.del { color: #dc2626; border-color: #fca5a5; }
+  .img-thumb-btns button.del:hover { background: #fee2e2; }
+
+  .img-upload-btn {
+    aspect-ratio: 1; border-radius: 0.6rem;
+    border: 2px dashed var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.3rem; cursor: pointer; transition: all 0.2s;
+    background: var(--paper-warm); color: var(--ink-light);
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .img-upload-btn:hover { border-color: var(--ink-mid); color: var(--ink-mid); background: white; }
+
+  .img-controls {
+    background: var(--paper-warm); border: 1px solid var(--border);
+    border-radius: 0.75rem; padding: 0.9rem; margin-top: 0.5rem;
+  }
+  .img-controls-title { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 0.6rem; }
+  .slider-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.4rem; }
+  .slider-label { font-size: 0.65rem; font-weight: 700; color: var(--ink-light); width: 2.5rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--ink); }
+
+  /* ─── KOMPETANSEMÅL SIDEBAR ─── */
+  #goals-card {
+    background: var(--paper-card); border-radius: 1.25rem;
+    border: 1px solid var(--border); padding: 1.75rem;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+    max-height: calc(100vh - 8rem); position: sticky; top: 5.5rem;
+  }
+  #goals-card .section-label { margin-bottom: 0.5rem; }
+  #goals-card p.hint { font-size: 0.72rem; color: var(--ink-light); font-style: italic; margin-bottom: 1rem; }
+  #goals-list {
+    flex: 1; overflow-y: auto; padding-right: 0.4rem;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  .goal-btn {
+    width: 100%; text-align: left; display: flex; gap: 0.6rem; align-items: flex-start;
+    padding: 0.65rem 0.75rem; border-radius: 0.7rem;
+    border: 1.5px solid transparent; margin-bottom: 0.4rem;
+    background: var(--paper-warm); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--ink-mid);
+    line-height: 1.45; transition: all 0.15s;
+  }
+  .goal-btn:hover { border-color: var(--border); background: white; }
+  .goal-btn.selected { background: var(--ink); color: white; border-color: var(--ink); }
+  .goal-btn .check {
+    flex-shrink: 0; width: 1rem; height: 1rem; border-radius: 50%;
+    border: 1.5px solid var(--ink-light); margin-top: 0.1rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .goal-btn.selected .check { border-color: rgba(255,255,255,0.5); }
+  .goal-btn.selected .check svg { display: block; }
+  .goal-btn .check svg { display: none; }
+
+  /* ─── PRINT LAYOUT ─── */
+  @media screen {
+    #print-container { display: none; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #form-area, #app-header, #toast { display: none !important; }
+    #print-container { display: block !important; }
+    .print-page {
+      width: 297mm; height: 210mm;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+    }
+    .print-page:last-child { page-break-after: avoid; break-after: avoid; }
+  }
+
+  /* Print page styles */
+  .print-page {
+    font-family: 'DM Sans', sans-serif;
+    background: white;
+    padding: 12mm 14mm 10mm;
+    display: flex; flex-direction: column;
+  }
+
+  .pp-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 5mm; margin-bottom: 6mm;
+    border-bottom: 3px solid var(--ink);
+  }
+  .pp-header-left { display: flex; align-items: center; gap: 10px; }
+  .pp-header-title { font-family: 'Fraunces', serif; font-size: 14pt; font-weight: 900; color: var(--ink); line-height: 1; }
+  .pp-header-school { font-size: 7pt; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #888; margin-top: 2px; }
+  .pp-badge {
+    background: var(--ink); color: white;
+    padding: 5px 14px; border-radius: 6px;
+    font-size: 10pt; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+
+  .pp-tema {
+    font-family: 'Fraunces', serif; font-size: 28pt; font-weight: 900;
+    color: var(--ink); line-height: 1.05;
+    border-left: 5px solid var(--accent-warm);
+    padding-left: 8mm; margin-bottom: 5mm;
+  }
+
+  .pp-desc {
+    background: #f0fdf4; border: 1.5px solid #bbf7d0;
+    border-radius: 8px; padding: 4mm 6mm; margin-bottom: 5mm;
+    font-size: 9pt; color: #14532d; line-height: 1.5; font-style: italic;
+  }
+
+  .pp-body { flex: 1; display: grid; grid-template-columns: 3fr 9fr; gap: 5mm; min-height: 0; }
+
+  .pp-stikkord {
+    background: var(--ink); border-radius: 10px;
+    padding: 7mm 5mm; display: flex; flex-direction: column;
+    justify-content: center; overflow: hidden;
+  }
+  .pp-stikkord ul { list-style: none; }
+  .pp-stikkord li {
+    display: flex; gap: 5px; align-items: flex-start;
+    color: white; font-weight: 700; line-height: 1.3;
+  }
+  .pp-stikkord li span.dot { color: var(--accent-warm); flex-shrink: 0; }
+
+  .pp-images {
+    background: #f8f8f8; border-radius: 10px;
+    border: 1.5px solid #e8e4dc;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+    padding: 3mm;
+  }
+  .pp-images-grid {
+    width: 100%; height: 100%;
+    display: grid; gap: 2mm; overflow: hidden;
+  }
+  .pp-images-grid .pimg {
+    border-radius: 6px; overflow: hidden; position: relative;
+  }
+  .pp-images-grid .pimg img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  .pp-footer {
+    margin-top: 4mm; padding-top: 3mm;
+    border-top: 1.5px solid #e8e4dc;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .pp-footer-left { font-size: 6pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #aaa; }
+  .pp-page-num { font-size: 6pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; color: #bbb; background: #f4f1ec; padding: 2px 8px; border-radius: 20px; }
+
+  /* Page 2 goals */
+  .pp-goals-header { display: flex; align-items: center; gap: 8mm; margin-bottom: 7mm; }
+  .pp-goals-bar { width: 5px; height: 40px; background: var(--ink); border-radius: 10px; flex-shrink: 0; }
+  .pp-goals-title { font-family: 'Fraunces', serif; font-size: 20pt; font-weight: 900; color: var(--ink); text-transform: uppercase; letter-spacing: -0.01em; }
+  .pp-goals-grid { display: grid; gap: 0; }
+  .pp-goal-item { display: flex; align-items: flex-start; gap: 6px; padding: 2mm 0; border-bottom: 1px solid #f0ece4; }
+  .pp-goal-item:last-child { border-bottom: none; }
+  .pp-goal-check { flex-shrink: 0; margin-top: 1px; }
+  .pp-goal-text { line-height: 1.4; color: var(--ink); }
+
+  /* Screen-only preview */
+  #print-preview {
+    display: none;
+    max-width: 1100px; margin: 2rem auto; padding: 0 2rem;
+  }
+  #print-preview .print-page {
+    box-shadow: var(--shadow-lg); border-radius: 12px; margin-bottom: 2rem; border: 1px solid var(--border);
+  }
+  #print-preview.visible { display: block; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast">
+  <span id="toast-msg"></span>
+  <button onclick="closeToast()">✕</button>
+</div>
+
+<!-- HEADER -->
+<header id="app-header">
+  <div class="brand">
+    <label class="logo-wrap" style="cursor:pointer" title="Last opp logo">
+      <div class="logo-placeholder" id="logo-display">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      </div>
+      <input type="file" id="logo-input" accept="image/*" style="display:none" />
+    </label>
+    <div>
+      <div class="brand-text">
+        <h1>Muntlig Eksamen Mal</h1>
+        <p>FOV · Agder</p>
+      </div>
+      <div class="school-input-wrap" style="margin-top:0.3rem">
+        <input type="text" id="school-name" placeholder="Skriv inn skolenavn..." />
+      </div>
+    </div>
+  </div>
+  <button id="btn-print">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Lag PDF
+  </button>
+</header>
+
+<!-- MAIN FORM -->
+<div id="form-area">
+  <div>
+    <!-- Card 1: Fag & Tema -->
+    <div class="card">
+      <div class="section-label"><span class="num">1</span> Velg Fag &amp; Tema</div>
+      <div id="subject-grid">
+        <button class="subject-btn active" data-subj="Norsk" onclick="setSubject('Norsk')">
+          <div class="subj-icon" style="background:rgba(37,99,235,0.12);color:#2563eb">📖</div>
+          <span class="subj-name">Norsk</span>
+        </button>
+        <button class="subject-btn" data-subj="Engelsk" onclick="setSubject('Engelsk')">
+          <div class="subj-icon" style="background:rgba(79,70,229,0.12);color:#4f46e5">🌍</div>
+          <span class="subj-name">Engelsk</span>
+        </button>
+        <button class="subject-btn" data-subj="Matematikk" onclick="setSubject('Matematikk')">
+          <div class="subj-icon" style="background:rgba(220,38,38,0.12);color:#dc2626">🔢</div>
+          <span class="subj-name">Matematikk</span>
+        </button>
+        <button class="subject-btn" data-subj="Naturfag" onclick="setSubject('Naturfag')">
+          <div class="subj-icon" style="background:rgba(22,163,74,0.12);color:#16a34a">🌿</div>
+          <span class="subj-name">Naturfag</span>
+        </button>
+        <button class="subject-btn" data-subj="Samfunnsfag" onclick="setSubject('Samfunnsfag')">
+          <div class="subj-icon" style="background:rgba(234,88,12,0.12);color:#ea580c">👥</div>
+          <span class="subj-name">Samfunnsfag</span>
+        </button>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Tema <span class="req">*</span></label>
+        <input type="text" class="field-input" id="tema" placeholder="Skriv inn tema..." />
+      </div>
+      <div class="field-group" style="margin-bottom:0">
+        <label class="field-label">Oppgavebeskrivelse / Praktisk oppgave <span style="color:var(--ink-light)">(valgfritt)</span></label>
+        <textarea class="field-textarea" id="beskrivelse" rows="3" placeholder="Beskriv oppgaven eller den praktiske oppgaven her..."></textarea>
+      </div>
+    </div>
+
+    <!-- Card 2: Stikkord & Bilder -->
+    <div class="card">
+      <div class="section-label"><span class="num">2</span> Stikkord &amp; Bilder</div>
+      <div class="two-col">
+        <!-- Stikkord -->
+        <div>
+          <div class="field-label">Stikkord</div>
+          <div id="stikkord-list"></div>
+          <button id="add-stikkord" onclick="addStikkord()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Legg til stikkord
+          </button>
+        </div>
+
+        <!-- Bilder -->
+        <div>
+          <div class="field-label">Bilder <span class="req">*</span></div>
+          <div class="img-grid" id="img-grid"></div>
+          <div id="img-controls" style="display:none">
+            <div class="img-controls">
+              <div class="img-controls-title" id="img-controls-title">Seçili resim — sürükle: konumlandır</div>
+              <div class="slider-row">
+                <span class="slider-label">Zoom</span>
+                <input type="range" min="100" max="300" value="100" id="sl-zoom" oninput="updateSelectedImg('zoom', this.value)" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar: Kompetansemål -->
+  <div id="goals-card">
+    <div class="section-label"><span class="num">3</span> Kompetansemål <span class="req">*</span></div>
+    <p class="hint">Velg minst ett relevant mål.</p>
+    <div id="goals-list"></div>
+  </div>
+</div>
+
+<!-- PRINT CONTAINER -->
+<div id="print-container">
+  <div class="print-page" id="page1"></div>
+  <div class="print-page" id="page2"></div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const SUBJECTS = {
+  'Norsk': {
+    color: '#2563eb',
+    goals: [
+      'bruke hensiktsmessige strategier for å videreutvikle muntlige og skriftlige språkferdigheter',
+      'snakke norsk med en funksjonell uttale',
+      'bruke egen flerspråklighet som en ressurs i læring av fag og språk',
+      'vurdere og bruke ulike digitale ressurser kritisk i kommunikasjon og læringsarbeid',
+      'uttrykke seg muntlig på en forståelig måte i samhandlingssituasjoner, med et bredt ordforråd og ordvalg som passer i sammenhengen',
+      'delta aktivt i faglige diskusjoner med begrunnede meninger og relevante argumenter',
+      'trekke ut relevant informasjon fra, oppsummere hovedinnholdet i og reflektere over ulike tekster muntlig og skriftlig',
+      'forstå, formidle og samtale om norskfaglige og tverrfaglige temaer med relevant fagspråk',
+      'lese egnede saktekster og skjønnlitterære tekster på bokmål og nynorsk, og reflektere over innhold og tema ut fra egne erfaringer og referanserammer',
+      'gjenkjenne språklige virkemidler i egnede tekster og utforske bruken av språklige virkemidler i egne tekster',
+      'reflektere kritisk over teksters formål, innhold, påvirkningskraft og troverdighet',
+      'søke etter relevant informasjon og vurdere informasjonen kritisk',
+      'bruke grunnleggende regler for rettskriving, tegnsetting og grammatiske strukturer og uttrykke seg skriftlig med variasjon i ordforråd og strukturer',
+      'skrive for å informere, fortelle og argumentere i ulike sjangre, tilpasset formål og mottakere',
+      'sammenstille informasjon fra ulike tekster, markere sitater og vise til kilder på en etterprøvbar måte',
+      'samtale om hvordan holdninger og verdier kommer til uttrykk i ulike tekster fra ulike tider og ulike kulturer',
+      'reflektere over flerspråklighet, språklig variasjon og mangfold i Norge og hvordan det norske språket har endret seg over tid',
+      'reflektere over egne ønsker for og muligheter i utdanning og yrkeslivet'
+    ]
+  },
+  'Engelsk': {
+    color: '#4f46e5',
+    goals: [
+      'lytte til og forstå innhaldet i munnleg kommunikasjon om emne knytte til utdanning, arbeidsliv og samfunn',
+      'uttrykkje seg forståeleg og samanhengande om emne knytte til utdanning, arbeidsliv og samfunn',
+      'uttrykkje og grunngi eigne meiningar om personlege og samfunnsaktuelle tema',
+      'lytte til og forstå nokre variasjonar i engelsk uttale',
+      'utforske språklege likskapar og forskjellar mellom engelsk og andre språk deltakaren kjenner til, og bruke dette i eiga språklæring',
+      'lese, diskutere og videreformidle innhaldet i ulike typar tekstar, inkludert samansette tekstar',
+      'skrive formelle og uformelle tekstar tilpassa formål, mottakar og situasjon',
+      'bruke eit variert ordtilfang og ulike ord-, setnings- og tekststrukturar til å kommunisere tydeleg og formålstenleg',
+      'bruke kjelder på ein kritisk og etterretteleg måte',
+      'tileigne seg kunnskap om praksisar, normer og verdiar i område og på arenaer der engelsk blir brukt',
+      'mediere informasjon om ulike tema ved å trekkje vekslar på eige språkleg og kulturelt repertoar',
+      'utforske og samanlikne situasjonen til urfolk og minoritetar i Noreg og andre land',
+      'bruke varierte strategiar i kommunikasjon, språklæring og tekstskaping',
+      'vurdere og bruke ulike digitale ressursar og verktøy i samhandling, språklæring og tekstskaping',
+      'beskrive og reflektere over rolla engelsk har i utdanning, arbeidsliv og samfunn i Noreg og i andre land'
+    ]
+  },
+  'Matematikk': {
+    color: '#dc2626',
+    goals: [
+      'sammenligne og bruke tall representert som desimaltall, prosent, brøker, potenser og kvadratrøtter i praktiske situasjoner',
+      'formulere og løse problemer fra hverdag og arbeidsliv ved bruk av likninger eller likningssett',
+      'bruke og forklare formler knyttet til hverdagsliv og yrkesliv',
+      'lese og hente ut matematisk informasjon fra ulike typer tekster fra hverdagsliv, arbeidsliv og samfunnsliv',
+      'utforske og løse problemer knyttet til arbeidslivet som handler om måling, og velge hensiktsmessige måleenheter',
+      'utforske volumbegrepet, måleenheter for volum og formler for volum av rette prismer og rette sylindre',
+      'bruke Pytagoras\' læresetning og formlikhet til å løse praktiske problemer',
+      'utforske funksjonsbegrepet og grafen til en funksjon, med vekt på lineære funksjoner, knyttet til praktiske situasjoner',
+      'planlegge og gjennomføre datainnsamling ved bruk av observasjoner og spørreundersøkelser',
+      'tolke og kritisk vurdere statistiske framstillinger fra ulike kilder',
+      'gjøre beregninger og utforske sammenhenger knyttet til personlig økonomi, inkludert lønn og skatt, lån, sparing, valuta og bruk av kredittkort',
+      'forstå og kritisk vurdere resonnementer i relevante tekster fra arbeidsliv og media'
+    ]
+  },
+  'Naturfag': {
+    color: '#16a34a',
+    goals: [
+      'samtale om hva som kjennetegner naturvitenskapelig kunnskap, og reflektere over hvordan ny kunnskap utvikles',
+      'utforske og gi eksempler på hvordan teknologi kan løse utfordringer, skape muligheter og føre til nye dilemmaer',
+      'samtale om hvordan energiproduksjon og energibruk kan påvirke miljøet lokalt og globalt',
+      'forklare drivhuseffekten og samtale om faktorer som kan forårsake globale klimaendringer',
+      'bruke atommodeller og periodesystemet til å gjøre rede for egenskaper til noen grunnstoffer og kjemiske forbindelser',
+      'beskrive hovedtrekk ved fotosyntese og celleånding og reflektere over hvorfor det er viktig for livet på jorden',
+      'samtale om hvordan pusten, fordøyelsen og blodet jobber sammen gjennom celleånding for å oppretteholde kroppens vitale funksjoner',
+      'beskrive hovedtrekk ved evolusjonsteorien og knytte det til naturvitenskapelig metode',
+      'beskrive sentrale trekk ved kroppens immunforsvar, forklare hvordan vaksiner virker, og reflektere over hva vaksiner betyr for folkehelsen',
+      'gjøre rede for fysiske og psykiske forandringer som er sentrale i ulike livsfaser',
+      'samtale om grensesetting, forståelse og respekt knyttet til seksualitet, prevensjonsmidler og abort',
+      'gi eksempler på og reflektere over hvordan rus, legemidler, miljøgifter og kosthold påvirker kroppen',
+      'bruke naturfaglig kunnskap i samtaler om et selvvalgt samfunnsaktuelt tema'
+    ]
+  },
+  'Samfunnsfag': {
+    color: '#ea580c',
+    goals: [
+      'bruke ulike metoder for å finne informasjon, diskutere kildenes formål og relevans og reflektere over hvordan algoritmer, falske nyheter og ensidige kilder kan prege forståelsen vår',
+      'gjøre rede for årsaker til og virkninger av sentrale historiske og nåtidige konflikter og hendelser',
+      'presentere hovedtrekk ved det politiske systemet og velferdssamfunnet i Norge og sammenligne styresett fra ulike deler av verden',
+      'gi eksempler på internasjonale avtaler og reflektere over hvordan de påvirker menneskers rettigheter og plikter',
+      'diskutere årsaker til og konsekvenser av radikalisering, terror og folkemord, inkludert holocaust',
+      'reflektere over hvilke tiltak som er nødvendige for å skape bærekraftige samfunn',
+      'utforske hvordan utdanning, arbeid og forbruk kan påvirke levestandard og livskvalitet',
+      'reflektere over hvorfor det finnes rike og fattige land, i et historisk og geografisk perspektiv',
+      'kjenne til samenes historie og rettigheter i Norge og reflektere over urfolk og nasjonale minoriteters rolle i samfunnsutviklingen',
+      'beskrive hovedtrekk ved norsk økonomi og hvordan den påvirkes av økonomiske forhold i resten av verden',
+      'beskrive noen sentrale reguleringer i arbeidslivet og gi eksempler på hvordan fagforeningene har bidratt i det demokratiske Norge',
+      'presentere viktige omveltninger i arbeidslivet og reflektere over hvordan innføring av ny teknologi påvirker arbeidslivet',
+      'samtale om likheter og ulikheter i identiteter, levesett og kulturuttrykk og reflektere over muligheter og utfordringer med mangfold',
+      'skrive tekster med samfunnsfaglige beskrivelser og forklaringer, og drøfte egne og andres tekster'
+    ]
+  }
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  subject: 'Norsk',
+  schoolName: '',
+  tema: '',
+  beskrivelse: '',
+  stikkord: [''],
+  images: [], // {src, zoom, x, y}
+  customLogo: null,
+  selectedGoals: []
+};
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  renderStikkord();
+  renderImgGrid();
+  renderGoals();
+  renderSubjectBtns();
+
+  document.getElementById('tema').addEventListener('input', e => state.tema = e.target.value);
+  document.getElementById('beskrivelse').addEventListener('input', e => state.beskrivelse = e.target.value);
+  document.getElementById('school-name').addEventListener('input', e => state.schoolName = e.target.value);
+  document.getElementById('logo-input').addEventListener('change', handleLogoUpload);
+  document.getElementById('btn-print').addEventListener('click', handlePrint);
+};
+
+// ─── SUBJECT ─────────────────────────────────────────────────────────────────
+function setSubject(s) {
+  state.subject = s;
+  state.selectedGoals = [];
+  renderSubjectBtns();
+  renderGoals();
+}
+function renderSubjectBtns() {
+  document.querySelectorAll('.subject-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.subj === state.subject);
+  });
+}
+
+// ─── LOGO ────────────────────────────────────────────────────────────────────
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onloadend = () => {
+    state.customLogo = reader.result;
+    const d = document.getElementById('logo-display');
+    d.innerHTML = `<img src="${state.customLogo}" style="width:100%;height:100%;object-fit:contain" />`;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── STIKKORD ────────────────────────────────────────────────────────────────
+function addStikkord() { state.stikkord.push(''); renderStikkord(); }
+function removeStikkord(i) { if (state.stikkord.length > 1) { state.stikkord.splice(i, 1); renderStikkord(); } }
+function updateStikkordVal(i, val) { state.stikkord[i] = val; }
+function renderStikkord() {
+  const list = document.getElementById('stikkord-list');
+  list.innerHTML = '';
+  state.stikkord.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'stikkord-row';
+    row.innerHTML = `
+      <input type="text" value="${escHtml(s)}" placeholder="Stikkord ${i+1}..." oninput="updateStikkordVal(${i}, this.value)" />
+      <button class="rm-btn" onclick="removeStikkord(${i})">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      </button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+// ─── IMAGES ──────────────────────────────────────────────────────────────────
+function handleImgUpload(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      state.images.push({ src: reader.result, zoom: 100, x: 50, y: 50 });
+      renderImgGrid();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+function removeImg(i) {
+  state.images.splice(i, 1);
+  if (selectedImgIdx >= state.images.length) selectedImgIdx = Math.max(0, state.images.length - 1);
+  renderImgGrid();
+}
+function moveImg(i, dir) {
+  const j = dir === 'left' ? i - 1 : i + 1;
+  if (j < 0 || j >= state.images.length) return;
+  [state.images[i], state.images[j]] = [state.images[j], state.images[i]];
+  if (selectedImgIdx === i) selectedImgIdx = j;
+  else if (selectedImgIdx === j) selectedImgIdx = i;
+  renderImgGrid();
+}
+
+let selectedImgIdx = 0;
+let drag = null;
+
+function selectImg(i) {
+  selectedImgIdx = i;
+  document.querySelectorAll('.img-thumb').forEach((el, idx) => {
+    el.style.outline = idx === i ? '2.5px solid #c8973a' : 'none';
+    el.style.outlineOffset = '-2px';
+  });
+  const sl = document.getElementById('sl-zoom');
+  if (sl && state.images[i]) sl.value = state.images[i].zoom;
+  const title = document.getElementById('img-controls-title');
+  if (title) title.textContent = `Resim ${i+1} seçili — sürükleyerek konumlandır`;
+}
+
+function getTransform(img) {
+  const sc = img.zoom / 100;
+  const tx = ((img.x - 50) / 50) * (sc - 1) * 50;
+  const ty = ((img.y - 50) / 50) * (sc - 1) * 50;
+  return `scale(${sc}) translate(${tx}%, ${ty}%)`;
+}
+
+function updateSelectedImg(prop, val) {
+  const img = state.images[selectedImgIdx];
+  if (!img) return;
+  img[prop] = parseInt(val);
+  const el = document.querySelector(`.img-thumb[data-idx="${selectedImgIdx}"] img`);
+  if (el) el.style.transform = getTransform(img);
+}
+
+document.addEventListener('mousemove', e => {
+  if (!drag) return;
+  const img = state.images[drag.i];
+  if (!img) return;
+  const sc = img.zoom / 100;
+  const sens = 25 / sc;
+  let nx = drag.ox - (e.clientX - drag.cx) / sens;
+  let ny = drag.oy - (e.clientY - drag.cy) / sens;
+  img.x = Math.round(Math.max(0, Math.min(100, nx)));
+  img.y = Math.round(Math.max(0, Math.min(100, ny)));
+  const el = document.querySelector(`.img-thumb[data-idx="${drag.i}"] .img-thumb-img-wrap img`);
+  if (el) el.style.transform = getTransform(img);
+});
+document.addEventListener('mouseup', () => { drag = null; });
+document.addEventListener('touchmove', e => {
+  if (!drag) return;
+  e.preventDefault();
+  const img = state.images[drag.i];
+  if (!img) return;
+  const sc = img.zoom / 100;
+  const sens = 25 / sc;
+  let nx = drag.ox - (e.touches[0].clientX - drag.cx) / sens;
+  let ny = drag.oy - (e.touches[0].clientY - drag.cy) / sens;
+  img.x = Math.round(Math.max(0, Math.min(100, nx)));
+  img.y = Math.round(Math.max(0, Math.min(100, ny)));
+  const el = document.querySelector(`.img-thumb[data-idx="${drag.i}"] .img-thumb-img-wrap img`);
+  if (el) el.style.transform = getTransform(img);
+}, { passive: false });
+document.addEventListener('touchend', () => { drag = null; });
+
+function renderImgGrid() {
+  const grid = document.getElementById('img-grid');
+  grid.innerHTML = '';
+  state.images.forEach((img, i) => {
+    const div = document.createElement('div');
+    div.className = 'img-thumb';
+    div.dataset.idx = i;
+    div.style.outline = i === selectedImgIdx ? '2.5px solid #c8973a' : 'none';
+    div.style.outlineOffset = '-2px';
+
+    // Image wrap — drag happens here
+    const wrap = document.createElement('div');
+    wrap.className = 'img-thumb-img-wrap';
+    const imgEl = document.createElement('img');
+    imgEl.src = img.src;
+    imgEl.draggable = false;
+    imgEl.style.transform = getTransform(img);
+    wrap.appendChild(imgEl);
+
+    // Mouse drag
+    wrap.addEventListener('mousedown', e => {
+      e.preventDefault();
+      selectImg(i);
+      drag = { i, cx: e.clientX, cy: e.clientY, ox: state.images[i].x, oy: state.images[i].y };
+    });
+    // Touch drag
+    wrap.addEventListener('touchstart', e => {
+      e.preventDefault();
+      selectImg(i);
+      drag = { i, cx: e.touches[0].clientX, cy: e.touches[0].clientY, ox: state.images[i].x, oy: state.images[i].y };
+    }, { passive: false });
+
+    // Buttons below image
+    const btns = document.createElement('div');
+    btns.className = 'img-thumb-btns';
+
+    const btnL = document.createElement('button');
+    btnL.title = 'Sol';
+    btnL.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>`;
+    btnL.onclick = () => moveImg(i, 'left');
+
+    const btnR = document.createElement('button');
+    btnR.title = 'Sağ';
+    btnR.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`;
+    btnR.onclick = () => moveImg(i, 'right');
+
+    const btnD = document.createElement('button');
+    btnD.className = 'del';
+    btnD.title = 'Sil';
+    btnD.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>`;
+    btnD.onclick = () => removeImg(i);
+
+    btns.appendChild(btnL);
+    btns.appendChild(btnR);
+    btns.appendChild(btnD);
+
+    div.appendChild(wrap);
+    div.appendChild(btns);
+    grid.appendChild(div);
+  });
+
+  const label = document.createElement('label');
+  label.className = 'img-upload-btn';
+  label.innerHTML = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    <span>Last opp</span>
+    <input type="file" multiple accept="image/*" style="display:none" onchange="handleImgUpload(event)" />`;
+  grid.appendChild(label);
+
+  document.getElementById('img-controls').style.display = state.images.length ? 'block' : 'none';
+  if (state.images.length) {
+    const sl = document.getElementById('sl-zoom');
+    if (sl) sl.value = state.images[selectedImgIdx]?.zoom ?? 100;
+  }
+}
+
+let selectedImgIdx_dummy = null; // remove old duplicate below
+
+// ─── GOALS ───────────────────────────────────────────────────────────────────
+function toggleGoal(goal) {
+  const idx = state.selectedGoals.indexOf(goal);
+  if (idx >= 0) state.selectedGoals.splice(idx, 1);
+  else state.selectedGoals.push(goal);
+  renderGoals();
+}
+function renderGoals() {
+  const list = document.getElementById('goals-list');
+  list.innerHTML = '';
+  SUBJECTS[state.subject].goals.forEach(goal => {
+    const sel = state.selectedGoals.includes(goal);
+    const btn = document.createElement('button');
+    btn.className = 'goal-btn' + (sel ? ' selected' : '');
+    btn.innerHTML = `
+      <div class="check">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <span>${escHtml(goal)}</span>
+    `;
+    btn.onclick = () => toggleGoal(goal);
+    list.appendChild(btn);
+  });
+}
+
+// ─── PRINT ───────────────────────────────────────────────────────────────────
+function handlePrint() {
+  if (!state.tema.trim()) { showToast('Vennligst skriv inn et tema før du skriver ut.'); return; }
+  if (!state.images.length) { showToast('Vennligst legg til minst ett bilde.'); return; }
+  if (!state.selectedGoals.length) { showToast('Vennligst velg minst ett kompetansemål.'); return; }
+
+  buildPrintPages();
+  const orig = document.title;
+  document.title = state.tema.trim().split(/\s+/).slice(0,3).join('_') || 'Muntlig_Eksamen';
+  setTimeout(() => { window.print(); document.title = orig; }, 300);
+}
+
+function buildPrintPages() {
+  buildPage1();
+  buildPage2();
+}
+
+function buildStikkordList(words) {
+  if (!words.length) return '<div style="color:#6b8cba;font-size:9pt;text-align:center;padding:8mm">–</div>';
+
+  const count = words.length;
+
+  let fs, dotSize, gap, lineH;
+  if (count <= 2)      { fs='20pt'; dotSize=10; gap='7mm';  lineH='1.3'; }
+  else if (count <= 3) { fs='17pt'; dotSize=9;  gap='6mm';  lineH='1.3'; }
+  else if (count <= 5) { fs='14pt'; dotSize=8;  gap='4.5mm';lineH='1.25'; }
+  else if (count <= 7) { fs='12pt'; dotSize=7;  gap='3.5mm';lineH='1.2'; }
+  else if (count <= 10){ fs='10pt'; dotSize=6;  gap='2.5mm';lineH='1.2'; }
+  else if (count <= 14){ fs='8pt';  dotSize=5;  gap='2mm';  lineH='1.15'; }
+  else                 { fs='7pt';  dotSize=5;  gap='1.5mm';lineH='1.1'; }
+
+  // Tüm noktalar aynı renk — Agder lacivert
+  const DOT_TONES = ['#1B2B4B','#1B2B4B','#1B2B4B','#1B2B4B','#1B2B4B','#1B2B4B','#1B2B4B'];
+
+  const items = words.map((w, i) => {
+    const dot = DOT_TONES[i % DOT_TONES.length];
+    return `<div style="display:flex;align-items:center;gap:${dotSize+3}px;margin-bottom:${gap};flex-shrink:0">
+      <div style="width:${dotSize}px;height:${dotSize}px;border-radius:50%;background:${dot};flex-shrink:0"></div>
+      <span style="font-size:${fs};font-weight:700;color:#1B2B4B;line-height:${lineH};word-break:break-word;overflow-wrap:break-word;hyphens:auto">${escHtml(w)}</span>
+    </div>`;
+  }).join('');
+
+  return items;
+}
+
+function buildPage1() {
+  const pg = document.getElementById('page1');
+  const logoHtml = state.customLogo
+    ? `<img src="${state.customLogo}" style="width:40px;height:48px;object-fit:contain" />`
+    : '';
+
+  const stikkordFiltered = state.stikkord.filter(s => s.trim());
+  const stikkordHtml = buildStikkordList(stikkordFiltered);
+  const hasStikkord = stikkordFiltered.length > 0;
+
+  const imgCount = Math.min(state.images.length, 6);
+  let gridCols = imgCount === 1 ? '1fr' : imgCount === 2 ? '1fr 1fr' : imgCount <= 4 ? '1fr 1fr' : '1fr 1fr 1fr';
+  let gridRows = imgCount <= 2 ? '1fr' : imgCount <= 4 ? '1fr 1fr' : '1fr 1fr';
+
+  const imgItems = state.images.slice(0, 6).map(img => {
+    const sc = img.zoom / 100;
+    const tx = ((img.x - 50) / 50) * (sc - 1) * 50;
+    const ty = ((img.y - 50) / 50) * (sc - 1) * 50;
+    return `<div style="border-radius:6px;overflow:hidden;position:relative;border:2px solid white;">
+      <img src="${img.src}" style="width:100%;height:100%;object-fit:cover;display:block;transform:scale(${sc}) translate(${tx}%, ${ty}%)" />
+    </div>`;
+  }).join('');
+
+  const descHtml = state.beskrivelse.trim()
+    ? `<div style="background:#EBF0F8;border:1.5px solid #C7D4E8;border-radius:8px;padding:4mm 6mm;margin-bottom:5mm;font-size:9pt;color:#1B2B4B;line-height:1.5">${escHtml(state.beskrivelse)}</div>`
+    : '';
+
+  // Stikkord varsa: 3fr 9fr grid. Yoksa: sadece resimler tam genişlik
+  const bodyGrid = hasStikkord
+    ? `<div style="flex:1;display:grid;grid-template-columns:3fr 9fr;gap:5mm;min-height:0;overflow:hidden">
+        <div style="background:#EBF0F8;border:1.5px solid #C7D4E8;border-left:4px solid #C8973A;border-radius:0 10px 10px 0;padding:7mm 6mm;display:flex;flex-direction:column;justify-content:center;overflow:hidden">
+          ${stikkordHtml}
+        </div>
+        <div style="background:#f8f8f8;border-radius:10px;border:1.5px solid #e8e4dc;overflow:hidden;padding:3mm">
+          <div style="display:grid;grid-template-columns:${gridCols};grid-template-rows:${gridRows};gap:2mm;width:100%;height:100%">
+            ${imgItems}
+          </div>
+        </div>
+      </div>`
+    : `<div style="flex:1;min-height:0;overflow:hidden">
+        <div style="background:#f8f8f8;border-radius:10px;border:1.5px solid #e8e4dc;overflow:hidden;padding:3mm;height:100%">
+          <div style="display:grid;grid-template-columns:${gridCols};grid-template-rows:${gridRows};gap:2mm;width:100%;height:100%">
+            ${imgItems}
+          </div>
+        </div>
+      </div>`;
+
+  pg.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:5mm;margin-bottom:5mm;border-bottom:3px solid #1B2B4B">
+      <div style="display:flex;align-items:center;gap:10px">
+        ${logoHtml}
+        <div>
+          <div style="font-family:'Fraunces',serif;font-size:13pt;font-weight:900;color:#1B2B4B;line-height:1">Muntlig eksamen i FOV</div>
+          <div style="font-size:6.5pt;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#6B8CBE;margin-top:2px">${escHtml(state.schoolName)}</div>
+        </div>
+      </div>
+      <div style="background:#C8973A;color:#1B2B4B;padding:5px 14px;border-radius:6px;font-size:10pt;font-weight:800;letter-spacing:0.12em;text-transform:uppercase">${state.subject}</div>
+    </div>
+
+    <div style="border-left:5px solid #C8973A;padding-left:8mm;margin-bottom:5mm">
+      <div style="font-family:'Fraunces',serif;font-size:26pt;font-weight:900;color:#1B2B4B;line-height:1.05">${escHtml(state.tema)}</div>
+    </div>
+
+    ${descHtml}
+
+    ${bodyGrid}
+
+    <div style="margin-top:4mm;padding-top:3mm;border-top:1.5px solid #C7D4E8;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:6pt;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#6B8CBE">FOV ${escHtml(state.schoolName)} • Muntlig Eksamen</div>
+      <div style="font-size:6pt;font-weight:800;text-transform:uppercase;letter-spacing:0.15em;color:#4A6FA5;background:#EBF0F8;padding:2px 8px;border-radius:20px">Side 1 / 2</div>
+    </div>
+  `;
+  pg.style.display = 'flex';
+  pg.style.flexDirection = 'column';
+}
+
+function buildPage2() {
+  const pg = document.getElementById('page2');
+  const logoHtml = state.customLogo
+    ? `<img src="${state.customLogo}" style="width:40px;height:48px;object-fit:contain" />`
+    : '';
+
+  const count = state.selectedGoals.length;
+
+  // Agder lacivert 4 ton — açıktan koyuya, tutarlı ve kurumsal
+  const CARD_COLORS = [
+    { bg:'#EBF0F8', border:'#C7D4E8', text:'#1B2B4B', dot:'#1B2B4B' },
+    { bg:'#DDE6F4', border:'#B8CCE4', text:'#1B2B4B', dot:'#2D4A7A' },
+    { bg:'#EBF0F8', border:'#C7D4E8', text:'#1B2B4B', dot:'#4A6FA5' },
+    { bg:'#DDE6F4', border:'#B8CCE4', text:'#1B2B4B', dot:'#1B2B4B' },
+    { bg:'#EBF0F8', border:'#C7D4E8', text:'#1B2B4B', dot:'#2D4A7A' },
+    { bg:'#DDE6F4', border:'#B8CCE4', text:'#1B2B4B', dot:'#4A6FA5' },
+    { bg:'#EBF0F8', border:'#C7D4E8', text:'#1B2B4B', dot:'#1B2B4B' },
+  ];
+
+  const TARGET_MM = 96;
+  const GAP_MM = 3;
+  const rowH = Math.max(8, Math.round((TARGET_MM - (count - 1) * GAP_MM) / count));
+
+  let fs, dotSize, pad, lineH;
+  if (rowH >= 40) {
+    fs = '15pt'; dotSize = 17; pad = '7mm 9mm'; lineH = '1.5';
+  } else if (rowH >= 28) {
+    fs = '12.5pt'; dotSize = 15; pad = '5mm 7mm'; lineH = '1.45';
+  } else if (rowH >= 20) {
+    fs = '11pt'; dotSize = 14; pad = '3.5mm 6mm'; lineH = '1.4';
+  } else if (rowH >= 14) {
+    fs = '9.5pt'; dotSize = 12; pad = '2.5mm 5mm'; lineH = '1.35';
+  } else {
+    fs = '8pt'; dotSize = 11; pad = '2mm 4mm'; lineH = '1.3';
+  }
+
+  const checkDot = (dotColor) =>
+    `<div style="width:${dotSize}px;height:${dotSize}px;border-radius:50%;background:${dotColor};flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px">
+      <svg width="${Math.round(dotSize*0.55)}" height="${Math.round(dotSize*0.55)}" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg>
+    </div>`;
+
+  const rows = state.selectedGoals.map((goal, i) => {
+    const c = CARD_COLORS[i % CARD_COLORS.length];
+    return `<div style="
+      background:${c.bg};
+      border:1.5px solid ${c.border};
+      border-radius:8px;
+      padding:${pad};
+      display:flex;
+      align-items:center;
+      gap:8px;
+      height:${rowH}mm;
+      overflow:hidden;
+      flex-shrink:0;
+    ">
+      ${checkDot(c.dot)}
+      <div style="font-size:${fs};color:${c.text};font-weight:600;line-height:${lineH};overflow:hidden">${escHtml(goal)}</div>
+    </div>`;
+  }).join(`<div style="height:${GAP_MM}mm;flex-shrink:0"></div>`);
+
+  pg.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:5mm;margin-bottom:4mm;border-bottom:3px solid #1B2B4B;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:10px">
+        ${logoHtml}
+        <div>
+          <div style="font-family:'Fraunces',serif;font-size:13pt;font-weight:900;color:#1B2B4B;line-height:1">Muntlig eksamen i FOV</div>
+          <div style="font-size:6.5pt;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#6B8CBE;margin-top:2px">${escHtml(state.schoolName)}</div>
+        </div>
+      </div>
+      <div style="background:#C8973A;color:#1B2B4B;padding:5px 14px;border-radius:6px;font-size:10pt;font-weight:800;letter-spacing:0.12em;text-transform:uppercase">${state.subject}</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:5mm;margin-bottom:5mm;flex-shrink:0">
+      <div style="width:5px;height:28px;background:#C8973A;border-radius:10px;flex-shrink:0"></div>
+      <h3 style="font-family:'Fraunces',serif;font-size:15pt;font-weight:900;color:#1B2B4B;text-transform:uppercase;letter-spacing:-0.01em;margin:0">Aktuelle kompetansemål</h3>
+    </div>
+
+    <div style="display:flex;flex-direction:column;flex-shrink:0">
+      ${rows}
+    </div>
+
+    <div style="margin-top:auto;padding-top:4mm;border-top:1.5px solid #C7D4E8;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+      <div style="font-size:6pt;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#6B8CBE">FOV ${escHtml(state.schoolName)} • Muntlig Eksamen</div>
+      <div style="font-size:6pt;font-weight:800;text-transform:uppercase;letter-spacing:0.15em;color:#4A6FA5;background:#EBF0F8;padding:2px 8px;border-radius:20px">Side 2 / 2</div>
+    </div>
+  `;
+  pg.style.display = 'flex';
+  pg.style.flexDirection = 'column';
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+function closeToast() {
+  document.getElementById('toast').classList.remove('show');
+}
+</script>
+</body>
+</html>
